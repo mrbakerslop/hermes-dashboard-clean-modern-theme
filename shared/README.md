@@ -1,11 +1,9 @@
 # Shared Modern Clean theme layer
 
-Put rules here when they should apply to every Modern Clean variant.
+This directory is the canonical structural source for every Modern Clean variant.
 
-Recommended split:
+- `custom.template.css` — shared selectors, geometry, interaction states, accessibility rules, and token placeholders.
+- `tokens.yaml` — shared Hermes typography, layout, component styles, and Light defaults.
+- `plugin-overrides/*.css` — plugin-scoped fragments inserted at the template marker for every variant.
 
-- `tokens.yaml` — shared typography/layout/chrome tokens once extracted.
-- `chrome-overrides.css` — global dashboard chrome selectors shared by all variants.
-- `plugin-overrides/*.css` — plugin-specific rules that should build into every variant.
-
-Current state: the live Modern Clean Light theme has been imported as the initial source of truth in `variants/light.yaml`. The first refactor task should extract genuinely shared CSS/tokens from that variant into this directory, then make Light and future Dark variants consume the shared layer.
+Light and Dark independently provide the same `cssTokens` keys under `variants/`. The build renders and minifies a complete self-contained CSS payload for each theme. Do not reintroduce duplicated per-variant CSS or a Dark-from-Light transformation.

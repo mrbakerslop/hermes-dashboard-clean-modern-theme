@@ -1,1 +1,3 @@
 PyYAML>=6.0,<7
+lightningcss>=0.3.1,<0.4
+tinycss2>=1.4,<2

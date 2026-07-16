@@ -1,6 +1,7 @@
 # Local/runtime artifacts
 __pycache__/
 *.pyc
+.venv/
 .DS_Store
 
 # Visual QA scratch captures unless deliberately added

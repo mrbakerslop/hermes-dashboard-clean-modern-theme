@@ -1,6 +1,6 @@
 name: modern-clean-dark-v2
 label: Modern Clean (Dark)
-description: Strict colour-only derivative of Modern Clean Light using shared structure plus a minimal dark colour map.
+description: Strict colour-only derivative of Modern Clean Light generated from the shared structural template and Dark colour map.
 
 palette:
   background:
@@ -65,147 +65,65 @@ colorOverrides:
   success: "#63d982"
   warning: "#e4b16d"
   border: "rgba(74, 86, 105, 0.58)"
-  input: "rgba(74, 86, 105, 0.62)"
+  input: "#6c7c94"
   ring: "#9aa7b7"
 
-customCSS: |
-  /* Modern Clean Dark critical colour map. Colour/background/border/shadow/text only; Light supplies structure. */
-  :root {
-    color-scheme: dark;
-    --background: #080b10;
-    --background-base: #080b10;
-  }
-
-  html,
-  body,
-  #root,
-  #root > div,
-  main,
-  [class*="bg-background"],
-  [class*="bg-background/base"],
-  [class*="bg-black"],
-  [class*="bg-white"] {
-    background-color: #080b10 !important;
-    background-image: none !important;
-    color: #dbe3ec !important;
-    -webkit-text-fill-color: #dbe3ec !important;
-  }
-
-  html body header[role="banner"],
-  html body aside > div:first-child,
-  html body .pointer-events-none.fixed.inset-0,
-  html body [class*="bg-card"],
-  html body [class*="bg-popover"] {
-    background-color: rgba(16, 23, 34, 0.94) !important;
-    background-image: none !important;
-    border-color: rgba(74, 86, 105, 0.58) !important;
-    box-shadow: 0 1px 0 rgba(6, 10, 16, 0.82) !important;
-    color: #dbe3ec !important;
-    -webkit-text-fill-color: #dbe3ec !important;
-  }
-
-  html body [class*="bg-muted"],
-  html body [class*="bg-secondary"],
-  html body [class*="bg-accent"],
-  html body aside > div[class*="border-t"]:has(button[aria-haspopup="listbox"]),
-  html body aside > div:has(> a[href="/sessions"]),
-  html body aside button,
-  html body aside [role="button"],
-  html body header button,
-  html body header [role="button"] {
-    background-color: rgba(20, 29, 43, 0.9) !important;
-    border-color: rgba(83, 96, 116, 0.62) !important;
-    box-shadow: inset 0 0 0 1px rgba(83, 96, 116, 0.28) !important;
-    color: #dbe3ec !important;
-    -webkit-text-fill-color: #dbe3ec !important;
-  }
-
-  html body h1,
-  html body h2,
-  html body h3,
-  html body h4,
-  html body h5,
-  html body h6,
-  html body [class*="CardTitle"],
-  html body [class*="text-foreground"],
-  html body [class*="text-midground"] {
-    color: #e6edf5 !important;
-    -webkit-text-fill-color: #e6edf5 !important;
-    text-shadow: none !important;
-  }
-
-  html body .text-muted-foreground,
-  html body [class*="text-muted-foreground"] {
-    color: #9aa7b7 !important;
-    -webkit-text-fill-color: #9aa7b7 !important;
-  }
-
-  html body svg,
-  html body [class*="border"],
-  html body input,
-  html body textarea,
-  html body select {
-    border-color: rgba(83, 96, 116, 0.62) !important;
-    color: inherit !important;
-    stroke: currentColor !important;
-  }
-
-  html body .text-success,
-  html body [class*="text-success"],
-  html body [class*="text-emerald"],
-  html body [class*="text-green"] {
-    color: #63d982 !important;
-    -webkit-text-fill-color: #63d982 !important;
-  }
-
-  html body .border-success,
-  html body [class*="border-success"],
-  html body [class*="border-emerald"],
-  html body [class*="border-green"] {
-    border-color: rgba(99, 217, 130, 0.54) !important;
-  }
-
-  html body .bg-success,
-  html body [class*="bg-success"],
-  html body [class*="bg-emerald"],
-  html body [class*="bg-green"] {
-    background-color: rgba(99, 217, 130, 0.16) !important;
-  }
-
-  html body .hermes-chat-xterm-host,
-  html body .hermes-chat-xterm-host .xterm,
-  html body .hermes-chat-xterm-host .xterm-screen,
-  html body .hermes-chat-xterm-host .xterm-viewport,
-  html body .xterm {
-    background-color: #080b10 !important;
-    color: #dbe3ec !important;
-    -webkit-text-fill-color: #dbe3ec !important;
-  }
-
-  html body aside > div[class*="border-t"] > div > div.relative:first-child > button[aria-haspopup="listbox"] > span > span,
-  html body aside > div[class*="border-t"] > div > div.relative:not([class*="inline-flex"]) > button[aria-haspopup="listbox"] > span > span,
-  html body aside > div[class*="border-t"] > div > div.relative:first-child > button > span > span,
-  html body aside > div[class*="border-t"] > div > div.relative:not([class*="inline-flex"]) > button > span > span {
-    font-size: 0 !important;
-    color: transparent !important;
-    -webkit-text-fill-color: transparent !important;
-  }
-
-  html body aside > div[class*="border-t"] > div > div.relative:first-child > button[aria-haspopup="listbox"] > span > span::after,
-  html body aside > div[class*="border-t"] > div > div.relative:not([class*="inline-flex"]) > button[aria-haspopup="listbox"] > span > span::after,
-  html body aside > div[class*="border-t"] > div > div.relative:first-child > button > span > span::after,
-  html body aside > div[class*="border-t"] > div > div.relative:not([class*="inline-flex"]) > button > span > span::after {
-    content: "MODERN CLEAN\A(DARK)" !important;
-    display: block !important;
-    white-space: pre !important;
-    font-family: var(--theme-font-sans) !important;
-    font-size: 0.58rem !important;
-    font-weight: 700 !important;
-    letter-spacing: 0.018em !important;
-    line-height: 1.1 !important;
-    background-color: #141d2b !important;
-    color: #e6edf5 !important;
-    -webkit-text-fill-color: #e6edf5 !important;
-    border-color: rgba(83, 96, 116, 0.62) !important;
-    text-transform: uppercase !important;
-  }
+cssTokens:
+  variant_label: DARK
+  color_scheme: dark
+  series_input: "#d7dde6"
+  series_output: "#63d982"
+  page_bg: "#080b10"
+  body_text: "#dbe3ec"
+  strong_text: "#e6edf5"
+  chrome_text: "#e6edf5"
+  midground_text: "#d7dde6"
+  muted_text: "#9daabd"
+  muted_icon: "#aab7c7"
+  palette_icon: "#aab7c7"
+  nav_text: "#b8c4d3"
+  nav_active_bg: "#151e2c"
+  nav_active_text: "#f8fafc"
+  nav_indicator: "#9aa7b7"
+  focus_ring: "#9aa7b7"
+  control_bg: "#141d2b"
+  control_text: "#e6edf5"
+  control_border: "rgba(83, 96, 116, 0.58)"
+  control_inset: "rgba(83, 96, 116, 0.24)"
+  control_hover_bg: "#243249"
+  control_hover_text: "#f8fafc"
+  control_hover_border: "rgba(108, 124, 148, 0.78)"
+  disabled_bg: "#101722"
+  disabled_text: "#9aa7b7"
+  status_bg: "#151e2c"
+  status_border: "rgba(74, 86, 105, 0.72)"
+  badge_border: "rgba(83, 96, 116, 0.76)"
+  warning_text: "#e4b16d"
+  success_text: "#63d982"
+  success_bg: "rgba(99, 217, 130, 0.16)"
+  success_border: "rgba(99, 217, 130, 0.54)"
+  success_bg_compact: "rgba(99, 217, 130, 0.16)"
+  success_border_compact: "rgba(99, 217, 130, 0.54)"
+  switch_border: "rgba(108, 124, 148, 0.58)"
+  header_border: "rgba(74, 86, 105, 0.58)"
+  header_shadow: "rgba(74, 86, 105, 0.36)"
+  sidebar_control_text: "#cbd7e4"
+  sidebar_control_border: "rgba(83, 96, 116, 0.74)"
+  sidebar_control_inset: "rgba(83, 96, 116, 0.38)"
+  sidebar_control_hover_bg: "#1f2a3d"
+  sidebar_section_bg: "rgba(83, 96, 116, 0.34)"
+  sidebar_section_border: "rgba(74, 86, 105, 0.48)"
+  sidebar_divider: "rgba(74, 86, 105, 0.42)"
+  model_switcher_bg: "rgba(11, 16, 24, 0.96)"
+  model_switcher_border: "rgba(74, 86, 105, 0.78)"
+  model_switcher_inset: "rgba(83, 96, 116, 0.28)"
+  model_switcher_shadow: "rgba(0, 0, 0, 0.38)"
+  model_switcher_hover_border: "rgba(83, 96, 116, 0.82)"
+  background_translucent: "rgba(11, 16, 24, 0.92)"
+  card_translucent: "rgba(16, 23, 34, 0.94)"
+  muted_translucent: "rgba(20, 29, 43, 0.90)"
+  legacy_cream_bg: "rgba(215, 221, 230, 0.26)"
+  legacy_cream_text: "#d7dde6"
+  priority_bg: "#5a4618"
+  priority_text: "#f3d48b"
+  priority_border: "rgba(228, 177, 109, 0.62)"

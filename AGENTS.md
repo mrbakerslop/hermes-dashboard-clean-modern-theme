@@ -6,9 +6,8 @@ This repository is the source of truth for the Modern Clean Hermes Dashboard the
 
 Work here includes:
 
-- Modern Clean Light source theme.
-- Modern Clean Dark source theme.
-- Future Modern Clean variants.
+- One shared structural CSS template for Modern Clean Light and Dark.
+- Independent per-variant colour maps with an identical token-key contract.
 - Shared typography/layout/chrome rules.
 - Shared plugin overrides that must apply to every variant.
 - Build, validation, deployment, and visual QA scripts.
@@ -37,9 +36,9 @@ python3 scripts/deploy.py --dry-run
 
 ## Variant rules
 
-- Shared changes belong in `shared/`.
-- Variant files should contain only metadata, palette/backdrop/chart differences, or explicit exceptions.
-- Plugin overrides that should apply to all variants belong under `shared/plugin-overrides/`.
+- Structural changes belong in `shared/custom.template.css`.
+- Variant files may contain metadata, palette/backdrop/chart differences, and colour values for the shared `cssTokens` key set; they may not inject CSS structure.
+- Plugin overrides that should apply to all variants belong under `shared/plugin-overrides/` and may use shared token placeholders.
 - Rebuild and validate all variants after changing shared files.
 
 ## Verification before reporting success
@@ -52,16 +51,27 @@ python3 scripts/validate.py
 python3 scripts/deploy-preview.py --target-dir <dashboard-theme-dir> --dry-run
 ```
 
-`scripts/validate.py` is the release blocker. It must pass after every build because it checks both source composition and generated `dist/` artifacts, including the 32 KiB dashboard CSS cap, separated Light/Dark CSS pipelines, Light-only contrast guards, Dark colour-only invariants, badge/button/header readability, theme-switcher labels, sidebar guards, Kanban layout guards, and Models menu clipping guards.
+`scripts/validate.py` is the release blocker. It must pass after every build because it checks parser-backed CSS syntax, the 32 KiB cap and 2 KiB reserve, one-template Light/Dark structural parity, safe colour-token values, exact dist freshness, contrast thresholds, foreground/backdrop/square-corner compatibility, interaction/accessibility states, theme-switcher labels, shared plugin guards, sidebar density, Kanban responsiveness, and Models menu clipping.
 
 ## Deployment gates
 
 - Implementation work must not deploy to live dashboard theme targets.
 - Preview deployment is allowed only through `scripts/deploy-preview.py`, which writes separately named `*-preview.yaml` theme files and `*-preview` theme IDs.
-- Production deployment is allowed only through `scripts/deploy.py` after review and approval.
+- Production deployment is allowed only through `scripts/deploy.py --confirm-production` after review and explicit approval.
 - Keep implementation, review, preview deployment, visual acceptance, and production promotion as separate stages.
 
-See `notes/deployment-workflow.md` for the reusable release process.
+## Kanban + GitHub gates
+
+- This repository is the source of truth; Git/GitHub is the review and history boundary.
+- Kanban cards for implementation work must name the repo path, workspace mode, allowed files, out-of-scope files, validation commands, and reporting requirements.
+- Use `dir:<repo-root>` for single-worker or review-only work.
+- Use separate branches/worktrees for parallel implementation or experiments that may touch overlapping files.
+- Link cards with parent dependencies when they touch the same source files or must run in order; do not rely on prose such as "wait for X".
+- Specialist workers may prepare diffs and validation reports, but must not commit, push, open PRs, merge, publish releases, or production-deploy without explicit maintainer approval.
+- Review cards must inspect git diff, confirm no Hermes Agent core changes, and confirm no live dashboard theme files were edited by implementation work.
+- Production promotion cards must start blocked and remain blocked until the maintainer explicitly approves promotion.
+
+See `notes/deployment-workflow.md` for the reusable release process and `notes/kanban-github-workflow.md` for the repo-backed Kanban card model.
 
 Report:
 
