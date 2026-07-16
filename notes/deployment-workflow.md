@@ -13,7 +13,7 @@ This project uses a gated deployment pipeline so implementation work cannot quie
 ## Recommended pipeline
 
 1. **Implementation**
-   - Edit files under `themes/`, `variants/`, `shared/`, or `scripts/`.
+   - Edit files under `variants/`, `shared/`, or `scripts/`.
    - Run:
      ```bash
      python3 scripts/build.py
@@ -40,7 +40,7 @@ This project uses a gated deployment pipeline so implementation work cannot quie
      modern-clean-light-preview.yaml
      modern-clean-dark-preview.yaml
      ```
-   - Preview theme IDs are suffixed with `-preview`, so they appear separately in the theme picker and do not overwrite live themes.
+   - Preview theme IDs are suffixed with `-preview`, so they appear separately in the theme picker and do not overwrite live themes. Their selected-theme labels use a compact `·P` marker.
 
 4. **Visual acceptance**
    - Select the preview theme in the dashboard.
@@ -50,9 +50,10 @@ This project uses a gated deployment pipeline so implementation work cannot quie
 5. **Production promotion**
    - Run the production deploy only after approval:
      ```bash
-     python3 scripts/deploy.py --target-dir <dashboard-theme-dir>
+     python3 scripts/deploy.py --target-dir <dashboard-theme-dir> --confirm-production
      ```
    - This updates the real deploy targets from `dist/`.
+   - Preview and production scripts run the release validator first, skip byte-identical files, and replace changed files atomically.
    - Verify dashboard discovery afterward if the dashboard exposes a theme API.
 
 ## Release-card model
@@ -60,7 +61,7 @@ This project uses a gated deployment pipeline so implementation work cannot quie
 If using a task board, represent deployment stages as separate cards:
 
 ```text
-implementation -> review -> preview deploy -> visual acceptance -> production promote
+backlog / triage -> implementation branch or worktree -> review -> preview deploy -> visual acceptance -> commit / push / PR approval -> production promote
 ```
 
 Implementation cards must not run `scripts/deploy.py`.
@@ -68,6 +69,10 @@ Implementation cards must not run `scripts/deploy.py`.
 Preview deploy cards may run `scripts/deploy-preview.py`.
 
 Production promote cards must start blocked and remain blocked until promotion is explicitly approved.
+
+Git commits, branch pushes, pull requests, releases, and production deployment all require explicit maintainer approval. Workers may prepare a local diff and report validation results, but they must not create external GitHub-visible changes without that approval.
+
+For the full repo-backed Kanban card model, including branch/worktree rules and card templates, see `notes/kanban-github-workflow.md`.
 
 ## Useful card templates
 
@@ -84,12 +89,14 @@ Acceptance:
 3. Run python3 scripts/deploy-preview.py --target-dir <dashboard-theme-dir> --dry-run.
 4. Inspect git diff and confirm the change is limited to the intended theme/project files.
 5. Confirm no live dashboard theme files were modified by this review card.
+6. Confirm no Hermes Agent core files were modified.
 
 Report:
 - changed files
 - validation result
 - dry-run deployment output
 - whether preview deployment is ready
+- git status summary
 ```
 
 ### Preview deploy
@@ -127,6 +134,7 @@ Acceptance:
 4. Run python3 scripts/deploy.py --target-dir <dashboard-theme-dir> --dry-run.
 5. Run python3 scripts/deploy.py --target-dir <dashboard-theme-dir>.
 6. Verify the dashboard sees the promoted live theme.
+7. Do not commit, push, tag, open a PR, merge, or publish a release unless that GitHub action was explicitly approved separately.
 
 Report:
 - production files updated

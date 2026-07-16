@@ -1,22 +1,22 @@
 # Modern Clean Theme
 
-Modern Clean Theme for Hermes Agent Dashboard.
+Modern Clean Light and Dark themes for the Hermes Agent Dashboard.
 
 ## Installation
 
-For normal use, copy only the generated theme YAML files. You do **not** need to copy this repository, the `themes/` source files, scripts, notes, or workflow documents into a Hermes profile.
+For normal use, copy only the generated YAML files. You do **not** need the source template, scripts, notes, or workflow documents.
 
 1. Download or copy these files from `dist/` or from the latest GitHub release assets:
    - `modern-clean-light.yaml`
    - `modern-clean-dark.yaml`
-2. Place them in your Hermes Dashboard theme directory, for example:
+2. Place them in your Hermes Dashboard theme directory:
    ```bash
    mkdir -p "$HOME/.hermes/dashboard-themes"
    cp modern-clean-light.yaml modern-clean-dark.yaml "$HOME/.hermes/dashboard-themes/"
    ```
-3. Refresh the Hermes Dashboard and select **Modern Clean (Light)** or **Modern Clean (Dark)** from the theme switcher.
+3. Refresh the Dashboard and select **Modern Clean (Light)** or **Modern Clean (Dark)**.
 
-Agents installing the theme should stop after copying the `.yaml` files. The rest of this repository is the maintainer workflow for editing, validating, previewing, and releasing the themes.
+Theme users need only the generated YAML files. The template, variants, scripts, and notes are the maintainer workflow.
 
 ## Screenshots
 
@@ -36,27 +36,25 @@ Agents installing the theme should stop after copying the `.yaml` files. The res
 
 ![Modern Clean Dark kanban page](assets/screenshots/dark-kanban.jpg)
 
-## Structure
+> The retained screenshots predate the current Hermes v0.18 dashboard and are reference images, not current release evidence. Re-capture both variants after a preview deployment before promotion.
+
+## Source structure
 
 ```text
-shared/                  Shared Modern Clean tokens and reference CSS
-themes/light/custom.css  Light-only CSS pipeline; exactly what Light ships
-themes/dark/custom.css   Dark-only CSS pipeline; exactly what Dark ships
-variants/                Source variant metadata and palette tokens
-dist/                    Generated deployable Hermes Dashboard theme YAML
-scripts/                 Build, validation, and deployment helpers
-notes/                   Design decisions and workflow notes
-screenshots/             Optional visual QA captures
+shared/custom.template.css            Canonical structural CSS for every variant
+shared/tokens.yaml                    Shared Hermes theme metadata and Light tokens
+shared/plugin-overrides/*.css         Shared plugin-scoped CSS inserted at build time
+variants/light.yaml                   Light metadata and CSS colour map
+variants/dark.yaml                    Dark metadata and CSS colour map
+dist/*.yaml                           Generated, self-contained release artifacts
+scripts/build.py                      Render, parse, minify, reserve-check, and build
+scripts/validate.py                   Release-blocking semantic/contrast/parity validation
+scripts/deploy_common.py              Shared validation and atomic-copy helpers
+scripts/deploy-preview.py             Safe preview deployment
+scripts/deploy.py                     Explicit production deployment
 ```
 
-## Current variants
-
-- `variants/light.yaml` — Modern Clean Light metadata and tokens.
-- `variants/dark.yaml` — Modern Clean Dark metadata and tokens.
-- `themes/light/custom.css` — separated Light CSS source. No Dark derivation.
-- `themes/dark/custom.css` — separated Dark CSS source. No Light-only fixes.
-- `dist/modern-clean-light.yaml` — generated deployable Light theme.
-- `dist/modern-clean-dark.yaml` — generated deployable Dark theme.
+Both variants are rendered from the same template. Dark is not derived from Light; Light and Dark independently supply values for the same `cssTokens` keys. Token values may change colour only and may not inject selectors, declarations, or blocks.
 
 ## Quick start
 
@@ -66,64 +64,63 @@ python3 scripts/build.py
 python3 scripts/validate.py
 ```
 
-## Intended workflow
-
-1. Edit source files in this repo.
-2. Run `python3 scripts/build.py`.
-3. Run `python3 scripts/validate.py`.
-4. Confirm the generated `dist/` files contain the intended changes.
-5. Deploy previews with `python3 scripts/deploy-preview.py --target-dir <dashboard-theme-dir>` when visual testing is needed.
-6. Promote to the live target with `python3 scripts/deploy.py --target-dir <dashboard-theme-dir>` only after review.
-
-You can also set the target once per shell:
-
-```bash
-export HERMES_DASHBOARD_THEME_DIR="$HOME/.hermes/dashboard-themes"
-python3 scripts/deploy-preview.py --dry-run
-```
-
-For the full gated deployment process, see `notes/deployment-workflow.md`.
-
 ## CSS safety model
 
-The Hermes Dashboard currently serves only the first 32 KiB of a theme's `customCSS`. Treat that as a hard operational constraint: each theme CSS source must fit within the cap before deployment.
+Hermes serves only the first 32 KiB of `customCSS`. The build therefore:
 
-Build model:
+1. Inserts every non-empty `shared/plugin-overrides/*.css` fragment at the template marker.
+2. Renders the shared template with one variant's `cssTokens` values.
+3. Parses the rendered CSS and rejects malformed syntax.
+4. Minifies it with Lightning CSS and parses the result again.
+5. Rejects unresolved placeholders and structural token injection.
+6. Rejects output with less than a 2 KiB reserve beneath the Dashboard cap.
+7. Writes self-contained dist YAML atomically.
 
-1. `shared/tokens.yaml` supplies shared tokens.
-2. `variants/<name>.yaml` supplies theme metadata and palette/token differences.
-3. `themes/<name>/custom.css` supplies the complete CSS for that theme only.
-4. `dist/*.yaml` is generated from the variant metadata plus that theme's separated CSS.
+Validation also checks:
 
-Light and Dark no longer share a runtime chrome stack, and Dark is no longer derived from Light during build. This prevents Light-only fixes from bleeding into Dark and prevents one theme from depending on clipped CSS from the other.
+- exact dist freshness
+- identical Light/Dark token-key structure
+- foreground/backdrop/radius compatibility
+- wordmark, sidebar, selector-label, status, button, badge, plugin, Models-menu, and backdrop guards
+- focus, current, selected, disabled, reduced-motion, forced-colours, responsive-header, and minimum-target guards
+- Light and Dark contrast thresholds
+- absence of legacy duplicated or truncated CSS sources
 
-Protected invariants currently include:
+## Editing themes
 
-- Hermes Agent wordmark casing, size, font, and theme-specific colour mapping.
-- Desktop sidebar width, collapse behaviour, and smooth collapse/expand animation.
-- Theme switcher selected-label behaviour.
-- Sidebar footer version/org no-wrap behaviour.
-- Header/log controls casing.
-- Page-header adjacent status readability.
-- Button polarity by theme.
-- Light Kanban yellow priority badge contrast, with Dark explicitly excluded.
+- Structural or selector change: edit `shared/custom.template.css`.
+- Shared plugin layout change: edit a focused file under `shared/plugin-overrides/`.
+- Light or Dark colour change: edit that variant's `cssTokens`, palette, `componentStyles`, or `colorOverrides`.
+- Shared Hermes metadata change: edit `shared/tokens.yaml`.
 
-`scripts/build.py` prints a per-theme size report. `scripts/validate.py` fails if either separated CSS source exceeds 32 KiB or if protected invariants are missing from the composed source/dist artifacts.
+Do not create per-variant structural CSS. The validator rejects `themes/*/*.css`, dead variant-level `customCSS`, stale legacy CSS files, mismatched token keys, and token values containing structural CSS characters.
 
-## Theme CSS workflow
+## Gated deployment
 
-Edit the theme that actually needs changing:
+Preview dry-run:
 
-- Light-only fix: edit `themes/light/custom.css`.
-- Dark-only fix: edit `themes/dark/custom.css`.
-- Shared token change: edit `shared/tokens.yaml` or both theme CSS files deliberately.
+```bash
+python3 scripts/deploy-preview.py --target-dir <dashboard-theme-dir> --dry-run
+```
 
-Rule: do not reintroduce a shared runtime chrome monolith or derive Dark from Light in the build. The old shared CSS files may remain as reference material, but generated themes must come from the separated `themes/<name>/` pipeline.
+Preview deployment:
 
-Verification for any CSS change:
+```bash
+python3 scripts/deploy-preview.py --target-dir <dashboard-theme-dir>
+```
 
-1. Run `python3 scripts/build.py` to regenerate dist files and print the per-theme CSS cap report.
-2. Run `python3 scripts/validate.py` to check protected invariants, Light/Dark separation, and cap compliance.
-3. Confirm the expected selector appears in the intended dist file(s), and Light-only fixes do not appear in Dark.
-4. Use `python3 scripts/deploy-preview.py --target-dir <dashboard-theme-dir> --dry-run` before preview deployment.
-5. Deploy from `dist/` only when ready; never hand-edit live dashboard theme files as the source of truth.
+Production dry-run:
+
+```bash
+python3 scripts/deploy.py --target-dir <dashboard-theme-dir> --dry-run
+```
+
+Approved production deployment:
+
+```bash
+python3 scripts/deploy.py --target-dir <dashboard-theme-dir> --confirm-production
+```
+
+Both deployment paths run validation first, report `create`, `update`, or `unchanged`, and use atomic replacement. Preview files receive separate theme IDs and a compact `·P` marker in the selected-theme label.
+
+See `notes/deployment-workflow.md` for the full approval flow.

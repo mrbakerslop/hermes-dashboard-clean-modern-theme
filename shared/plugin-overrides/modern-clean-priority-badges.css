@@ -1,0 +1,2 @@
+/* Kanban priority badges: variant colours, identical structure. */
+html body .hermes-kanban .hermes-kanban-priority{background:{{priority_bg}}!important;background-color:{{priority_bg}}!important;color:{{priority_text}}!important;-webkit-text-fill-color:{{priority_text}}!important;border-color:{{priority_border}}!important}
